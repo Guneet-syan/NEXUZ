@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEXUZ Enterprise AI | RAAK SAPPHIRE</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #05060f;
+            --glass: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --accent: #00f2ff;
+            --purple: #7000ff;
+            --text: #ffffff;
+            --dim: rgba(255, 255, 255, 0.5);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Outfit', sans-serif; }
+        body { background-color: var(--bg); color: var(--text); height: 100vh; overflow: hidden; }
+
+        /* --- SPLASH SCREEN (Rocket) --- */
+        #splash-screen {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--bg);
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            z-index: 2000;
+            transition: 1s ease-in-out;
+        }
+
+        /* --- CUSTOM CSS ROCKET --- */
+        .rocket-container {
+            position: relative;
+            width: 100px;
+            height: 250px;
+            animation: launch 3s infinite ease-in-out;
+        }
+
+        .rocket-body {
+            position: relative;
+            width: 80px;
+            height: 180px;
+            background: linear-gradient(to right, #1a1c3a, #00f2ff, #1a1c3a);
+            border-radius: 50% 50% 20% 20%;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            margin: 0 auto;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 0 40px rgba(0, 242, 255, 0.2);
+        }
+
+        .rocket-window {
+            width: 30px;
+            height: 30px;
+            background: #05060f;
+            border: 3px solid rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            box-shadow: inset 0 0 10px var(--accent);
+        }
+
+        .rocket-fin {
+            position: absolute;
+            bottom: 20px;
+            width: 40px;
+            height: 60px;
+            background: linear-gradient(to top, var(--purple), var(--accent));
+            z-index: -1;
+        }
+
+        .fin-left { left: -20px; border-radius: 100% 0 0 20%; transform: rotate(-10deg); }
+        .fin-right { right: -20px; border-radius: 0 100% 20% 0; transform: rotate(10deg); }
+
+        .rocket-fire {
+            position: absolute;
+            bottom: -50px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40px;
+            height: 100px;
+            background: linear-gradient(to bottom, var(--accent), var(--purple), transparent);
+            border-radius: 50% 50% 20% 20%;
+            filter: blur(8px);
+            animation: flicker 0.1s infinite alternate;
+            box-shadow: 0 0 50px var(--accent), 0 0 100px var(--purple);
+        }
+
+        .sparks {
+            position: absolute;
+            bottom: -80px;
+            left: 50%;
+            width: 2px;
+            height: 2px;
+            background: white;
+            box-shadow: 
+                10px 20px white, -10px 30px #00f2ff, 
+                20px 50px #7000ff, -20px 40px white;
+            animation: spark-fly 0.5s infinite linear;
+        }
+
+        @keyframes spark-fly {
+            0% { transform: translateY(0) scale(1); opacity: 1; }
+            100% { transform: translateY(50px) scale(0); opacity: 0; }
+        }
+
+        @keyframes flicker {
+            0% { height: 100px; opacity: 1; }
+            100% { height: 130px; opacity: 0.7; }
+        }
+
+        @keyframes launch {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-50px) rotate(2deg); }
+        }
+
+        #splash-screen.hidden { opacity: 0; pointer-events: none; }
+
+        /* --- MODULE HUB --- */
+        #module-hub {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at center, #1a1c3a 0%, #05060f 100%);
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            z-index: 1000;
+            padding: 2rem;
+        }
+
+        .hub-title { font-size: 2.5rem; font-weight: 800; margin-bottom: 3rem; letter-spacing: 2px; }
+        .module-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 1.5rem;
+            max-width: 1200px;
+            width: 100%;
+        }
+
+        .module-card {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: 30px;
+            padding: 2.5rem 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex; flex-direction: column; align-items: center; gap: 1.5rem;
+        }
+
+        .module-card:hover {
+            transform: translateY(-15px);
+            border-color: var(--accent);
+            background: rgba(0, 242, 255, 0.05);
+            box-shadow: 0 10px 40px rgba(0, 242, 255, 0.1);
+        }
+
+        .module-icon { font-size: 3rem; filter: drop-shadow(0 0 10px rgba(255,255,255,0.2)); }
+        .module-name { font-size: 1.1rem; font-weight: 700; letter-spacing: 1px; }
+
+        #module-hub.hidden { transform: scale(1.1); opacity: 0; pointer-events: none; }
+
+        /* --- SALES DASHBOARD --- */
+        #sales-dashboard {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding: 3rem;
+            overflow-y: auto;
+            opacity: 0;
+            transition: 0.5s ease-out;
+        }
+
+        #sales-dashboard.visible { opacity: 1; }
+
+        .back-btn {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            color: var(--dim);
+            padding: 0.5rem 1.2rem;
+            border-radius: 100px;
+            cursor: pointer;
+            margin-bottom: 2rem;
+            width: fit-content;
+        }
+
+        .dashboard-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 3rem; }
+        .dashboard-header h1 { font-size: 2.5rem; font-weight: 800; letter-spacing: -1px; }
+
+        .metric-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .glass-card {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: 30px;
+            padding: 2rem;
+            transition: 0.3s;
+        }
+
+        .glass-card:hover { border-color: var(--accent); }
+
+        .label { font-size: 0.8rem; color: var(--dim); text-transform: uppercase; letter-spacing: 1px; }
+        .value { font-size: 2.5rem; font-weight: 800; margin-top: 0.5rem; display: block; }
+        .sub-value { font-size: 0.9rem; color: var(--accent); font-weight: 600; margin-top: 5px; }
+
+        /* Detailed Table Section */
+        .table-section {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+        }
+
+        table { width: 100%; border-collapse: collapse; }
+        th { text-align: left; padding: 1.2rem; color: var(--dim); font-size: 0.75rem; border-bottom: 1px solid var(--glass-border); text-transform: uppercase; }
+        td { padding: 1.5rem 1.2rem; font-size: 0.9rem; border-bottom: 1px solid rgba(255,255,255,0.02); cursor: pointer; }
+        tr:hover td { background: rgba(255,255,255,0.02); }
+
+        .status-pill { padding: 0.4rem 0.8rem; border-radius: 100px; font-size: 0.75rem; font-weight: 700; }
+        .status-paid { background: rgba(0, 255, 136, 0.1); color: #00ff88; }
+        .status-pending { background: rgba(255, 204, 0, 0.1); color: #ffcc00; }
+
+        /* Lead Response Panel */
+        .response-panel { display: flex; flex-direction: column; gap: 1.5rem; }
+        .input-group { display: flex; flex-direction: column; gap: 0.8rem; }
+        select, textarea, input {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            padding: 1.2rem;
+            border-radius: 18px;
+            color: white;
+            outline: none;
+        }
+
+        .btn-action {
+            background: var(--accent);
+            color: black;
+            border: none;
+            padding: 1.2rem;
+            border-radius: 18px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .btn-action:hover { box-shadow: 0 0 30px rgba(0, 242, 255, 0.4); transform: scale(1.02); }
+
+        /* Drill-down / Detailed Columns */
+        #detail-view {
+            position: fixed;
+            right: -400px; top: 0; width: 400px; height: 100%;
+            background: rgba(10, 11, 20, 0.95);
+            backdrop-filter: blur(40px);
+            border-left: 1px solid var(--glass-border);
+            padding: 3rem;
+            transition: 0.4s ease-out;
+            z-index: 1500;
+        }
+
+        #detail-view.active { right: 0; }
+        .detail-item { margin-bottom: 2rem; }
+        .detail-item label { color: var(--dim); font-size: 0.75rem; text-transform: uppercase; }
+        .detail-item p { font-size: 1.1rem; font-weight: 600; margin-top: 5px; }
+    </style>
+</head>
+<body>
+
+    <!-- 1. Splash Screen -->
+    <div id="splash-screen">
+        <div class="rocket-container">
+            <div class="rocket-body">
+                <div class="rocket-window"></div>
+            </div>
+            <div class="rocket-fin fin-left"></div>
+            <div class="rocket-fin fin-right"></div>
+            <div class="rocket-fire"></div>
+            <div class="sparks"></div>
+        </div>
+        <h2 style="letter-spacing: 8px; font-weight: 800; margin-top: 5rem; color: var(--accent); text-shadow: 0 0 20px rgba(0, 242, 255, 0.5);">INITIALIZING NEXUZ...</h2>
+    </div>
+
+    <!-- 2. Module Hub (Selection) -->
+    <div id="module-hub" class="hidden">
+        <h1 class="hub-title" style="text-shadow: 0 0 30px rgba(0, 242, 255, 0.2);">ENTERPRISE COMMAND CENTER</h1>
+        <div class="module-grid">
+            <div class="module-card">
+                <div class="module-icon">👥</div>
+                <span class="module-name">HR</span>
+            </div>
+            <div class="module-card" onclick="openSalesModule()">
+                <div class="module-icon">📢</div>
+                <span class="module-name">SALES / MARKETING</span>
+            </div>
+            <div class="module-card">
+                <div class="module-icon">📦</div>
+                <span class="module-name">INVENTORY</span>
+            </div>
+            <div class="module-card">
+                <div class="module-icon">⚖️</div>
+                <span class="module-name">ACCOUNTANT</span>
+            </div>
+            <div class="module-card">
+                <div class="module-icon">🛠️</div>
+                <span class="module-name">TECHNICAL</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. Sales/Marketing Dashboard -->
+    <div id="sales-dashboard">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+            <button class="back-btn" onclick="backToHub()">← BACK TO HUB</button>
+            <div style="background: rgba(0,242,255,0.05); padding: 0.5rem 1.5rem; border-radius: 100px; border: 1px solid rgba(0,242,255,0.1); color: var(--accent); font-size: 0.8rem; font-weight: 600;">
+                LIVE SYNC: 11LABS + TWILIO ACTIVE
+            </div>
+        </div>
+
+        <div class="dashboard-header">
+            <div>
+                <h1>Sales & Marketing</h1>
+                <p style="color: var(--dim); margin-top: 5px;">RAAK SAPPHIRE ENROLLMENT COMMAND</p>
+            </div>
+            <div style="text-align: right;">
+                <div style="font-size: 1.5rem; font-weight: 800; color: var(--accent);">₹8.4M</div>
+                <div class="label">Total Projected Revenue</div>
+            </div>
+        </div>
+
+        <!-- Metrics Grid -->
+        <div class="metric-row">
+            <div class="glass-card" style="border-bottom: 3px solid var(--accent);">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                    <div class="label">Daily Calls Assigned</div>
+                    <div style="font-size: 1.5rem;">📞</div>
+                </div>
+                <span class="value">156 <span style="font-size: 1rem; color: var(--dim);">/ 200</span></span>
+                <div style="height: 4px; background: rgba(255,255,255,0.05); border-radius: 10px; margin-top: 1rem; overflow: hidden;">
+                    <div style="width: 78%; height: 100%; background: var(--accent);"></div>
+                </div>
+            </div>
+            <div class="glass-card" style="border-bottom: 3px solid var(--purple);">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                    <div class="label">New Leads Generated</div>
+                    <div style="font-size: 1.5rem;">🔥</div>
+                </div>
+                <span class="value">42</span>
+                <p class="sub-value">↑ 12% Growth this week</p>
+            </div>
+            <div class="glass-card" style="border-bottom: 3px solid #00ff88;">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                    <div class="label">Sapphire Interest</div>
+                    <div style="font-size: 1.5rem;">💎</div>
+                </div>
+                <span class="value">28</span>
+                <p class="sub-value" style="color: #00ff88;">High-Intent Collaboration</p>
+            </div>
+        </div>
+
+        <!-- Main Workspace -->
+        <div class="table-section">
+            <div class="glass-card" style="padding: 1.5rem;">
+                <div class="panel-title" style="padding: 0 1.2rem;">
+                    SCHOOL RECORDS
+                    <div style="display: flex; gap: 0.5rem;">
+                        <input type="text" placeholder="Search school..." style="font-size: 0.75rem; padding: 0.5rem 1rem; border-radius: 10px;">
+                    </div>
+                </div>
+                <table style="margin-top: 1rem;">
+                    <thead>
+                        <tr>
+                            <th>School Name</th>
+                            <th>Contact Person</th>
+                            <th>Payment</th>
+                            <th>Response</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr onclick="showSchoolDetail('Global Robotics Academy', 'Kormangala, Bangalore', 'Paid', 'Interested')">
+                            <td style="font-weight: 600;">Global Robotics Academy</td>
+                            <td style="color: var(--dim);">Principal Mark</td>
+                            <td><span class="status-pill status-paid">Enrolled</span></td>
+                            <td><span style="color: var(--accent); font-weight: 800;">HIGH</span></td>
+                        </tr>
+                        <tr onclick="showSchoolDetail('Saint Mary\'s High', 'Powai, Mumbai', 'Pending', 'Nurturing')">
+                            <td style="font-weight: 600;">Saint Mary's High</td>
+                            <td style="color: var(--dim);">Admin Jane</td>
+                            <td><span class="status-pill status-pending">Pending</span></td>
+                            <td><span style="color: var(--purple); font-weight: 800;">MED</span></td>
+                        </tr>
+                        <tr onclick="showSchoolDetail('Oakridge Intl', 'Gachibowli, Hyderabad', 'Unpaid', 'Cold')">
+                            <td style="font-weight: 600;">Oakridge Intl</td>
+                            <td style="color: var(--dim);">Dr. Sharma</td>
+                            <td><span class="status-pill" style="background: rgba(255,255,255,0.05); color: var(--dim);">Unpaid</span></td>
+                            <td style="color: var(--dim);">COLD</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="glass-card response-panel" style="padding: 2rem;">
+                <p class="panel-title" style="margin-bottom: 1.5rem;">MANUAL LEAD UPDATE</p>
+                <div class="input-group">
+                    <label class="label">Target School</label>
+                    <select style="background: rgba(255,255,255,0.02);">
+                        <option>Global Robotics Academy</option>
+                        <option>Saint Mary's High</option>
+                        <option>Oakridge Intl</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label class="label">Interest status</label>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <button style="flex: 1; padding: 0.5rem; background: var(--accent); color: black; border-radius: 10px; border: none; font-weight: 700; font-size: 0.7rem; cursor: pointer;">HOT</button>
+                        <button style="flex: 1; padding: 0.5rem; background: var(--glass); color: white; border-radius: 10px; border: 1px solid var(--glass-border); font-size: 0.7rem; cursor: pointer;">WARM</button>
+                        <button style="flex: 1; padding: 0.5rem; background: var(--glass); color: white; border-radius: 10px; border: 1px solid var(--glass-border); font-size: 0.7rem; cursor: pointer;">COLD</button>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label class="label">Call Summary / Notes</label>
+                    <textarea rows="3" placeholder="Enter conversation notes here..." style="font-size: 0.85rem;"></textarea>
+                </div>
+                <button class="btn-action" style="margin-top: 1rem; padding: 1rem;">SAVE RESPONSE</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detailed Column View -->
+    <div id="detail-view">
+        <button class="back-btn" onclick="closeDetail()">CLOSE ✕</button>
+        <h2 id="det-name" style="margin-bottom: 2rem; font-size: 1.8rem;">School Details</h2>
+        <div class="detail-item">
+            <label>Full Address</label>
+            <p id="det-addr">-</p>
+        </div>
+        <div class="detail-item">
+            <label>Payment Record</label>
+            <p id="det-pay">-</p>
+        </div>
+        <div class="detail-item">
+            <label>Collaboration Tier</label>
+            <p id="det-interest">-</p>
+        </div>
+        <div class="detail-item">
+            <label>Last AI Contact</label>
+            <p>Today, 10:45 AM</p>
+        </div>
+    </div>
+
+    <script>
+        // Splash logic
+        setTimeout(() => {
+            document.getElementById('splash-screen').classList.add('hidden');
+            setTimeout(() => {
+                document.getElementById('module-hub').classList.remove('hidden');
+            }, 500);
+        }, 2000);
+
+        function openSalesModule() {
+            document.getElementById('module-hub').classList.add('hidden');
+            setTimeout(() => {
+                document.getElementById('sales-dashboard').classList.add('visible');
+            }, 500);
+        }
+
+        function backToHub() {
+            document.getElementById('sales-dashboard').classList.remove('visible');
+            setTimeout(() => {
+                document.getElementById('module-hub').classList.remove('hidden');
+            }, 500);
+        }
+
+        function showSchoolDetail(name, addr, pay, interest) {
+            document.getElementById('det-name').innerText = name;
+            document.getElementById('det-addr').innerText = addr;
+            document.getElementById('det-pay').innerText = pay;
+            document.getElementById('det-interest').innerText = interest;
+            document.getElementById('detail-view').classList.add('active');
+        }
+
+        function closeDetail() {
+            document.getElementById('detail-view').classList.remove('active');
+        }
+    </script>
+</body>
+</html>
